@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const html = fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
+const grading = html.slice(html.indexOf('const autoAnswers='),html.indexOf('function missionSummary'));
+const check = new Function(grading+'\nreturn checkAnswer;')();
+const cases = [[96,"−5",false],[96,"5",true],[84,"−1/2",false],[84,"0.5",true],[84,"2/4",true],[84,"0,5",true],[84,"x = 1/2",true],[84,"1/0",false],[84,"1 2",false],[84,"1/2abc",false],[84,"0.50000000000000001",false],[48,"38/24",false],[48,"19/12",true],[51,"0.6",false],[58,"0.625",false],[58,"10/16",true],[9,"8-й",true],[2,"ответ",null],[100,"любое x",true],[96,"",false],[96,"+5",true],[96,"5/1",true],[96,"5-0",false]];
+for(const [i,v,w] of cases) assert.equal(check(i,v),w, 'Task '+(i+1)+': '+v);
+const keys = JSON.parse(html.match(/const autoAnswers=(.*?);\n/s)[1]);
+for(const [i,arr] of Object.entries(keys)) for(const a of arr) assert.equal(check(+i,a),true);
+assert.equal(JSON.parse(html.match(/const tasks=(.*?);\n/s)[1]).length,108);
+assert.equal(JSON.parse(html.match(/const weekNames=(.*?);\n/s)[1]).length,9);
+assert.ok(html.includes('const storeKey="math-quest-v1"'));
+console.log('Grading tests passed');
